@@ -3,11 +3,11 @@ run_improvements.py
 -------------------
 Runs before/after comparisons for two pipeline improvements:
 
-  Fix 1 — Sentence-aware chunking (addresses Q6: chunk boundary split)
+  Fix 1 — Sentence-aware chunking (tested on Q6)
     BEFORE: fixed 400-char chunking  + standard retrieval
     AFTER:  sentence-aware chunking  + standard retrieval
 
-  Fix 2 — Diversity-enforced retrieval (addresses Q9: document length bias)
+  Fix 2 — Diversity-enforced retrieval (tested on Q9)
     BEFORE: fixed chunking + standard retrieval  (global top-5)
     AFTER:  fixed chunking + diverse retrieval   (max 2 chunks per source)
 

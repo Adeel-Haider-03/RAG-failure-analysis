@@ -1,11 +1,11 @@
 {
   "Q1": {
     "failure_type": "No Failure",
-    "notes": "Both PE and DNP chunks retrieved despite DNP size advantage. PE honorarium chunk scored 0.747, strong enough to compete. Both payment structures correctly reported including frequency difference (monthly vs bi-annual)."
+    "notes": "Both PE and DNP chunks retrieved despite DNP size advantage. PE honorarium chunk scored 0.739 (fourth of five), high enough to be retrieved. CORRECTED December 2026: the 0.747 first reported here belongs to the PE introduction chunk. Both payment structures correctly reported including frequency difference (monthly vs bi-annual)."
   },
   "Q2": {
     "failure_type": "Retrieval Failure — Intra-Document Chunk Miss",
-    "notes": "MP scoring chunk retrieved correctly and reported accurately. DNP scoring data sits in a dense scoring section whose chunks did not rank in top-5. The 4 DNP chunks retrieved contain eligibility text, not scoring tables. Model correctly acknowledged the gap."
+    "notes": "MP scoring chunk retrieved correctly, but the answer only said that MP has scoring criteria and did not report the rule (CORRECTED December 2026). DNP scoring data sits in a dense scoring section whose chunks did not rank in top-5. The 4 DNP chunks retrieved contain eligibility text, not scoring tables. Model correctly acknowledged the gap."
   },
   "Q3": {
     "failure_type": "Retrieval Failure — Document Length Bias + Wrong Intra-Document Chunk",
@@ -20,8 +20,8 @@
     "notes": "All 5 chunks from PE.pdf, top score 0.834. Both conditions stated correctly: age under 65 and Co-PI requirement. Predicted generation failure did not occur."
   },
   "Q6": {
-    "failure_type": "Retrieval Failure — Chunk Boundary Split",
-    "notes": "CORRECTED from initial 'generation failure' classification. Chunk inspection: the negative default ('PE shall carry no formal statutory administrative positions') was physically severed by the 400-char boundary. Retrieved chunk starts mid-sentence at 'aculty is/are available.' Model answered the positive case it was given,correct behaviour. In diverse mode, Q6 regressed to complete refusal as relevant PE chunks were partially replaced by irrelevant content."
+    "failure_type": "Retrieval Failure — Intra-Document Chunk Miss",
+    "notes": "CORRECTED twice: from 'generation failure', then in December 2026 from 'chunk boundary split'. The retrieved chunk starts mid-sentence at 'aculty is/are available', but the previous chunk (PE chunk 11, counting from 0) holds the full negative default ('PE shall carry no formal statutory administrative positions') and was not retrieved. Model answered the positive case it was given. In diverse mode, Q6 regressed to complete refusal as relevant PE chunks were partially replaced by irrelevant content."
   },
   "Q7": {
     "failure_type": "No Failure",
@@ -33,7 +33,7 @@
   },
   "Q9": {
     "failure_type": "Retrieval Failure — Document Length Bias",
-    "notes": "All 5 chunks from DNP, zero MP chunks. DNP has 73 chunks vs MP's 31 — 2.4x more candidates for 5 slots. Model correctly refused half-comparison. Fixed by diversity enforcement, clearest experimental confirmation of length bias as root cause."
+    "notes": "All 5 chunks from DNP, zero MP chunks. DNP has 73 chunks vs MP's 31 — 2.4x more candidates for 5 slots. Model correctly refused half-comparison. Partly fixed by diversity enforcement: the answer then separated HEC from the universities but omitted the Selection Board, Syndicate and Chancellor steps. Consistent with length bias, but length was not isolated from content similarity (CORRECTED December 2026)."
   },
   "Q10": {
     "failure_type": "Retrieval Failure — Intra-Document Chunk Miss",
@@ -41,7 +41,7 @@
   },
   "Q11": {
     "failure_type": "Partial Retrieval Failure",
-    "notes": "PoP restriction and DNP permanent-employment requirement retrieved. MP equivalent not retrieved in either mode."
+    "notes": "PoP restriction and DNP permanent-employment requirement retrieved, but the answer did not use the DNP requirement. MP not retrieved in either mode; the MP document asks for five years in BPS-21 at the university and does not state a permanent-post requirement (CORRECTED December 2026)."
   },
   "Q12": {
     "failure_type": "Structural Limitation — Meta-Question With No Answerable Chunks",

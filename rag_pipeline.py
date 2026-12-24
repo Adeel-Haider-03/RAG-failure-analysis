@@ -6,9 +6,9 @@ Core RAG pipeline with two chunking strategies:
   1. split_into_chunks()         — original fixed-size character chunking (400 chars, 80 overlap)
   2. split_into_sentences()      — improved sentence-aware chunking (groups complete sentences)
 
-The sentence-aware chunker was added as Part A Fix 1 to address the chunk boundary split
-failure observed in Q6, where the 400-character boundary severed a conditional sentence
-mid-clause, removing the word "not" from the retrieved context.
+The sentence-aware chunker was added as Part A Fix 1, on the view that a 400-character
+boundary had caused the Q6 failure. A later check found an intact chunk with the full rule
+in the fixed-size index that was not retrieved, so ranking was the cause. See IMPROVEMENTS.md.
 
 Both chunkers are available so before/after comparisons can be run with the same pipeline.
 """
@@ -111,8 +111,8 @@ def split_into_chunks(text: str, source: str) -> list[dict]:
     Splits text every CHUNK_SIZE characters with CHUNK_OVERLAP overlap.
 
     Known limitation: chunk boundaries fall at arbitrary character positions,
-    which can split sentences mid-clause. This caused the Q6 failure where
-    the word 'not' in a negative conditional was severed from its clause.
+    which can split sentences mid-clause. The overlap keeps many sentences
+    intact in a neighbouring chunk.
     """
     chunks = []
     start = 0
@@ -137,13 +137,12 @@ def split_into_sentences(text: str, source: str) -> list[dict]:
     """
     Improved sentence-aware chunking.
 
-    Groups complete sentences into chunks up to SENTENCE_CHUNK_SIZE characters.
-    Never splits a sentence mid-clause — each chunk boundary falls at a sentence end.
+    Groups sentences into chunks of roughly SENTENCE_CHUNK_SIZE characters.
+    Line breaks before a capital letter also count as boundaries, so a chunk can
+    still end mid-sentence, and one long sentence can exceed the target size.
 
-    This directly addresses the Q6 failure: the conditional sentence
-    'PE shall NOT carry formal statutory administrative positions at a university
-    where senior faculty is/are available... However, at young universities...'
-    will now stay in a single chunk rather than being split between two.
+    For Q6, the rule ('PE shall carry no formal statutory administrative positions...')
+    and its exception ('However, at young universities...') still fall in two chunks.
 
     Uses simple rule-based sentence splitting to avoid external dependencies.
     Splits on '. ', '? ', '! ', and newlines followed by capital letters.
@@ -280,7 +279,7 @@ def retrieve_diverse(query: str, chunks: list[dict],
                       max_per_source: int = 2) -> list[dict]:
     """
     Diversity-enforced retrieval: at most max_per_source chunks per document.
-    Added as Part A Fix 2 to address document length bias (Q9 failure).
+    Part of the original pipeline; evaluated as Part A Fix 2 on Q9.
     Prevents longer documents from monopolising all TOP_K slots.
     """
     query_vec = embed_query(query)

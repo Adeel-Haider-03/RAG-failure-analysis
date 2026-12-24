@@ -154,13 +154,13 @@ These omissions are intentional. Each one is a potential fix for a specific fail
 
 ## Key Findings
 
-- **No clear generation errors were observed in this experiment.** Incorrect answers were explainable by limitations in retrieval and chunking rather than the model’s reasoning.
+- **Most failures were retrieval failures, but not every gap was.** In Q2 the retrieved context contained the MP funding rule, and in Q11 it contained the DNP permanent-post rule, yet the answers reported neither.
 
-- **Fixed-size chunking was the dominant failure cause.** Chunk boundary splits, intra-document chunk misses, and document length bias were all amplified by the use of fixed 400-character chunks without semantic boundaries.
+- **Passage ranking was the main bottleneck.** In all five retrieval failures (Q2, Q3, Q6, Q9, Q10), a chunk containing the missing answer text existed in the fixed-size index but did not reach the top five in either retrieval mode. An earlier version of this README blamed chunk boundaries; that was incorrect.
 
 - **Q12 was not directly answerable by this pipeline.** It requires cross-document comparison, which a standard single-pass RAG setup does not perform.
 
-- **Diversity enforcement fixed some failures and created others.** Q9 was corrected while Q6 regressed, showing that no single retrieval configuration performed best across all question types in this experiment.
+- **Diversity enforcement fixed some failures and created others.** Q9 was partly corrected while Q6 regressed, showing that no single retrieval configuration performed best across all question types in this experiment.
 
 Manual annotations for each question are documented in `analysis.json`
 

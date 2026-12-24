@@ -7,6 +7,10 @@ the structurally limited Q12 case (Part B).
 
 The original analysis is documented in `README.md` and the failure analysis report.
 
+> **Corrected December 2026.** A recheck against the saved outputs and the source PDFs changed three
+> conclusions: the cause of the Q6 failure, the Q6 before/after comparison, and how far Fix 2 resolved Q9.
+> The saved outputs in `example_outputs/` are unchanged.
+
 ---
 
 ## Part A — Targeted Improvements
@@ -15,8 +19,8 @@ Two failure types were selected from the original analysis for improvement:
 
 | Fix | Failure Type | Question | Original Diagnosis |
 |-----|-------------|----------|--------------------|
-| Fix 1 | Chunk boundary split | Q6 | 400-char boundary severed "PE shall carry no formal statutory administrative positions" mid-sentence |
-| Fix 2 | Document length bias | Q9 | DNP (73 chunks) monopolised all 5 retrieval slots, leaving MP (31 chunks) unretrieved |
+| Fix 1 | Chunk boundary split (diagnosis since corrected) | Q6 | Originally blamed on the 400-char boundary. An intact chunk holding the full rule (PE chunk 11, counting from 0) was in the index but was not retrieved |
+| Fix 2 | Document length bias (suspected, not isolated) | Q9 | DNP (73 chunks) monopolised all 5 retrieval slots, leaving MP (31 chunks) unretrieved |
 
 ---
 
@@ -26,8 +30,9 @@ Two failure types were selected from the original analysis for improvement:
 
 A new chunking function `split_into_sentences()` was added alongside the original
 `split_into_chunks()`. Instead of splitting at fixed 400-character intervals,
-it groups complete sentences into chunks up to 600 characters. A chunk boundary
-never falls mid-sentence.
+it groups sentences into chunks of roughly 600 characters. The rule also splits at line
+breaks before a capital letter, so some chunks still end mid-sentence: 23 of the 99 do not
+end in `.`, `!` or `?`.
 
 The `load_documents()` function now accepts a `chunking` argument:
 
@@ -44,23 +49,26 @@ chunks = load_documents("docs", chunking="sentence")
 | | Fixed-Size | Sentence-Aware |
 |--|-----------|----------------|
 | Total chunks | 163 | 99 |
-| Boundary rule | Every 400 characters | End of sentence only |
+| Boundary rule | Every 400 characters, 80 overlap | Sentence punctuation, or a line break before a capital letter |
 
 **Result:**
 
 | | Before | After |
 |--|--------|-------|
 | Retrieved chunk | Starts mid-word: `"aculty is/are available..."` | Starts at sentence: `"However, at young universities..."` |
-| Answer | Positive case only (negative default missing) | Positive case only (negative default still missing) |
-| Status | Partial | Partial |
+| Answer | Young-university exception, plus a statement that PEs are "generally not expected to hold administrative positions" | Young-university exception only (general rule missing) |
+| Status | Partial, closer to the policy | Partial |
 
-**What improved:** Mid-word chunk cuts eliminated. Chunks are more coherent and semantically complete.
+**What improved:** Mid-word chunk cuts were eliminated. The answer to Q6 did not improve; in this run it
+became less complete. Each setting was run once, and Q6 also received different answers from the same five
+chunks on 15 and 30 March, so a single before/after pair is weak evidence either way.
 
 **What did not improve:** The negative default rule ("PE shall carry no formal statutory
 administrative positions where senior faculty is available") and the positive exception
 ("However, at young universities...") are in adjacent sentences that remain in separate
-chunks even with sentence-aware splitting. The full conditional statement requires
-paragraph-level or section-level chunking to stay intact.
+chunks with sentence-aware splitting, and only the exception was retrieved. The fixed-size index
+already held a chunk with the full rule and the start of the exception, and it was not retrieved
+either. Better passage ranking is therefore a more direct next step than larger chunks.
 
 ---
 
@@ -82,12 +90,13 @@ documents from monopolising all top-k retrieval slots.
 | Sources retrieved | DNP ×5 | DNP ×2, PE ×1, MP ×2 |
 | Unique documents | 1 | 3 |
 | MP chunks | 0 | 2 |
-| Answer | "I cannot find this information" | Correct comparison of both authority chains |
+| Answer | "I cannot find this information" | Separates HEC's selection committee from the universities' own statutory process; omits the Selection Board, Syndicate and Chancellor steps |
 | Status | FAILED | ANSWERED |
 
-**What improved:** Complete fix. Removing the length bias by enforcing source diversity
-allowed MP chunks to appear in the retrieved set, and the model correctly described
-both authority chains.
+**What improved:** Partial fix. Enforcing source diversity allowed MP chunks to appear in the
+retrieved set, and the model gave a correct high-level distinction instead of refusing. The MP chunks
+retrieved were the introduction and title page. The chunks describing the approval chain (MP chunks 6
+and 7, counting from 0) were still not retrieved, so the answer does not describe it.
 
 **What did not improve:** Diversity enforcement is not universally beneficial.
 In Q6, enforcing diversity replaced relevant PE chunks with irrelevant content from
